@@ -1,36 +1,41 @@
 package org.example;
 
+import javafx.animation.AnimationTimer;
 import javafx.application.Application;
-import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
-import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.scene.paint.Color;
 
 
 public class App extends Application {
+
+    public static final int ROWS = 100;
+    public static final int COLUMNS = 100;
+
+    public final Rectangle[][] cells = new Rectangle[ROWS][COLUMNS];
+    public final int[][] board = new int[ROWS][COLUMNS];
+
     @Override
     public void start(Stage stage) {
 
         GridPane gridpane = new GridPane();
 
-        int ROWS = 10;
-        int COLUMNS = 10;
-
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLUMNS; j++) {
-                Rectangle rectangle = new Rectangle(10,10, Color.BLUE);
+                Rectangle rectangle = new Rectangle(5,5, Color.BLUE);
+                // rectangle.setStroke(Color.BLACK);
                 gridpane.add(rectangle, j, i);
-                rectangle.setStroke(Color.BLACK);
+                cells[i][j] = rectangle;
+                board[i][j] = 0;
 
+
+                final int row_index = i;
+                final int col_index = j;
                 // paint the first cell on press
-                rectangle.setOnMousePressed(e -> paint((Rectangle) e.getSource(), e));
+                rectangle.setOnMousePressed(e -> paint((Rectangle) e.getSource(), e, row_index, col_index));
 
                 // IMPORTANT: start a full-press-drag gesture
                 rectangle.setOnDragDetected(e -> {
@@ -38,25 +43,30 @@ public class App extends Application {
                     e.consume();
                 });
 
-
                 // paint as you drag into other cells
                 rectangle.setOnMouseDragEntered(e -> {
                     if (e.isPrimaryButtonDown() || e.isSecondaryButtonDown()) {
-                        paint((Rectangle) e.getSource(), e);
+                        paint((Rectangle) e.getSource(), e, row_index, col_index);
                     }
                 });
 
+
+
             }
         }
+        MyTimer loop = new MyTimer(cells, board);
+        loop.start();
 
         stage.setTitle("JavaFX is up!");
         stage.setScene(new Scene(gridpane));
         stage.show();
     }
 
-    private void paint(Rectangle r, MouseEvent e) {
+    private void paint(Rectangle r, MouseEvent e, int row, int col) {
         if (e.isPrimaryButtonDown()) {
-            r.setFill(Color.GOLD);            // draw
+            r.setFill(Color.GOLD);
+            board[row][col] = 1;
+
         } else if (e.isSecondaryButtonDown()) {
             r.setFill(Color.LIGHTGRAY);       // erase
         }
@@ -64,5 +74,84 @@ public class App extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+}
+
+class MyTimer extends AnimationTimer {
+    private long last = 0;
+    private final Rectangle[][] cells;
+    private final int[][] board;
+
+    MyTimer(Rectangle[][] cells, int[][] board) {
+        this.cells = cells;
+        this.board = board;
+    }
+
+    @Override
+    public void handle(long now) {
+        if (last == 0) {
+            last = now;
+            return;
+        };
+        if (now - last < 33_000_000) return; // 33ms. dont do anything "inside" an update time step interval.
+
+        last = now;
+
+        step();
+        render();
+    }
+
+    private void step() {
+        // iterate board bottom to top
+        gravity();
+        // instability();
+
+
+    }
+
+    private void gravity() {
+        for (int i = App.ROWS - 2; i >= 0; i--) {
+            for (int j = 0; j < App.COLUMNS; j++) {
+                if (board[i][j] == 1 && board[i+1][j] == 0) {
+                    // simulate falling
+                    // you must iterate bottom up.
+                    board[i][j] = 0;
+                    board[i+1][j] = 1;
+                }
+            }
+        }
+
+    }
+
+    private void instability() {
+        // go top down? but falling should only happen if a block is at rest / connected to the ground.
+        for (int i = App.ROWS - 2; i >= 0; i--) {
+            for (int j = 0; j < App.COLUMNS; j++) {
+                if (j > 0 && j < App.COLUMNS - 1) {
+                    if (board[i][j] == 1 && board[i + 1][j] == 1) {
+                        // simulate falling
+                        // you must iterate bottom up.
+                        board[i][j] = 0;
+                        board[i + 1][j] = 1;
+                    }
+                }
+            }
+        }
+
+    }
+
+    private void render() {
+        // update cell colors based on board values.
+
+        for (int i = 0; i < App.ROWS; i++) {
+            for (int j = 0; j < App.COLUMNS; j++) {
+                if (board[i][j] == 0) {
+                    cells[i][j].setFill(Color.BLUE);
+                }
+                else if (board[i][j] == 1) {
+                    cells[i][j].setFill(Color.GOLD);
+                }
+            }
+        }
     }
 }

@@ -5,14 +5,13 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.scene.paint.Color;
-
-import java.awt.*;
 
 
 public class App extends Application {
@@ -29,18 +28,38 @@ public class App extends Application {
                 Rectangle rectangle = new Rectangle(10,10, Color.BLUE);
                 gridpane.add(rectangle, j, i);
                 rectangle.setStroke(Color.BLACK);
-                rectangle.setOnMouseClicked(event -> {
-                    rectangle.setFill(Color.RED);
-                    double y_coord = rectangle.getY();
-                    Pane children = gridpane.getChildren().;
 
+                // paint the first cell on press
+                rectangle.setOnMousePressed(e -> paint((Rectangle) e.getSource(), e));
+
+                // IMPORTANT: start a full-press-drag gesture
+                rectangle.setOnDragDetected(e -> {
+                    rectangle.startFullDrag();
+                    e.consume();
                 });
+
+
+                // paint as you drag into other cells
+                rectangle.setOnMouseDragEntered(e -> {
+                    if (e.isPrimaryButtonDown() || e.isSecondaryButtonDown()) {
+                        paint((Rectangle) e.getSource(), e);
+                    }
+                });
+
             }
         }
 
         stage.setTitle("JavaFX is up!");
         stage.setScene(new Scene(gridpane));
         stage.show();
+    }
+
+    private void paint(Rectangle r, MouseEvent e) {
+        if (e.isPrimaryButtonDown()) {
+            r.setFill(Color.GOLD);            // draw
+        } else if (e.isSecondaryButtonDown()) {
+            r.setFill(Color.LIGHTGRAY);       // erase
+        }
     }
 
     public static void main(String[] args) {

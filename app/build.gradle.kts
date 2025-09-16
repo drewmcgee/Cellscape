@@ -8,11 +8,14 @@
 plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
     application
+    id("org.openjfx.javafxplugin") version "0.1.0"
+
 }
 
 repositories {
     // Use Maven Central for resolving dependencies.
     mavenCentral()
+
 }
 
 dependencies {
@@ -35,6 +38,12 @@ java {
 application {
     // Define the main class for the application.
     mainClass = "org.example.App"
+}
+
+javafx {
+    // Use a JavaFX matching your JDK (21.x works great with JDK 21)
+    version = "17"
+    modules = listOf("javafx.controls") // add "javafx.fxml" etc. if needed
 }
 
 tasks.named<Test>("test") {

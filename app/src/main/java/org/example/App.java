@@ -86,6 +86,7 @@ class MyTimer extends AnimationTimer {
     private final Rectangle[][] cells;
     private final int[][] board;
     private final Random rand;
+    private final static int stickingProbability = 30;
 
     MyTimer(Rectangle[][] cells, int[][] board) {
         this.cells = cells;
@@ -111,10 +112,6 @@ class MyTimer extends AnimationTimer {
     }
 
     private void gravity() {
-        record Pair(int first, int second) {}
-        List<Pair> diagonal_zeros = new ArrayList<>();
-        boolean left_diagonal = false;
-        boolean right_diagonal = false;
         // left, right, both, none
         for (int i = App.ROWS - 2; i >= 0; i--) {
             for (int j = 0; j < App.COLUMNS; j++) {
@@ -132,7 +129,9 @@ class MyTimer extends AnimationTimer {
 
                         if (leftOpen || rightOpen) {
                             boolean pickLeft = (leftOpen && rightOpen) ? rand.nextBoolean() : leftOpen;
-                            int dj = pickLeft ? -1 : +1;           // policy
+                            int dj = pickLeft ? -1 : +1;   // policy
+
+                            if (rand.nextInt(100) < stickingProbability) {continue;}
                             board[i + 1][j + dj] = 1;              // single write site
                             board[i][j] = 0;
                         }

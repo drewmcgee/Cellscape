@@ -9,11 +9,15 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.scene.paint.Color;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 
 public class App extends Application {
 
-    public static final int ROWS = 100;
-    public static final int COLUMNS = 100;
+    public static final int ROWS = 200;
+    public static final int COLUMNS = 200;
 
     public final Rectangle[][] cells = new Rectangle[ROWS][COLUMNS];
     public final int[][] board = new int[ROWS][COLUMNS];
@@ -25,7 +29,7 @@ public class App extends Application {
 
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLUMNS; j++) {
-                Rectangle rectangle = new Rectangle(5,5, Color.BLUE);
+                Rectangle rectangle = new Rectangle(2,2, Color.BLUE);
                 // rectangle.setStroke(Color.BLACK);
                 gridpane.add(rectangle, j, i);
                 cells[i][j] = rectangle;
@@ -81,10 +85,12 @@ class MyTimer extends AnimationTimer {
     private long last = 0;
     private final Rectangle[][] cells;
     private final int[][] board;
+    private final Random rand;
 
     MyTimer(Rectangle[][] cells, int[][] board) {
         this.cells = cells;
         this.board = board;
+        this.rand = new Random(42);
     }
 
     @Override
@@ -93,10 +99,8 @@ class MyTimer extends AnimationTimer {
             last = now;
             return;
         };
-        if (now - last < 33_000_000) return; // 33ms. dont do anything "inside" an update time step interval.
-
+        if (now - last < 33_000_000) return; // 33ms. don't do anything "inside" an update time step interval.
         last = now;
-
         step();
         render();
     }
@@ -104,12 +108,11 @@ class MyTimer extends AnimationTimer {
     private void step() {
         // iterate board bottom to top
         gravity();
-        // instability();
-
-
     }
 
     private void gravity() {
+        record Pair(int first, int second) {}
+        List<Pair> diagonal_zeros = new ArrayList<>();
         for (int i = App.ROWS - 2; i >= 0; i--) {
             for (int j = 0; j < App.COLUMNS; j++) {
                 if (board[i][j] == 1 && board[i+1][j] == 0) {
@@ -118,21 +121,21 @@ class MyTimer extends AnimationTimer {
                     board[i][j] = 0;
                     board[i+1][j] = 1;
                 }
-            }
-        }
-
-    }
-
-    private void instability() {
-        // go top down? but falling should only happen if a block is at rest / connected to the ground.
-        for (int i = App.ROWS - 2; i >= 0; i--) {
-            for (int j = 0; j < App.COLUMNS; j++) {
-                if (j > 0 && j < App.COLUMNS - 1) {
-                    if (board[i][j] == 1 && board[i + 1][j] == 1) {
-                        // simulate falling
-                        // you must iterate bottom up.
-                        board[i][j] = 0;
-                        board[i + 1][j] = 1;
+                // stacked  block condition, can fall to either diagonal.
+                else if (board[i][j] == 1 && board[i+1][j] == 1) {
+                    if ((i < App.ROWS - 1) && (j > 0 && j < App.COLUMNS - 2)) { // not a perfect edge of board condition
+                        if (board[i+1][j-1] == 0 || board[i+1][j+1] == 0) {
+                            diagonal_zeros.clear();
+                            if (board[i+1][j-1] == 0) {
+                                diagonal_zeros.add(new Pair(i+1,j-1));
+                            }
+                            if (board[i+1][j+1] == 0) {
+                                diagonal_zeros.add(new Pair(i+1,j+1));
+                            }
+                            Pair randomItem = diagonal_zeros.get(this.rand.nextInt(diagonal_zeros.size()));
+                            board[randomItem.first()][randomItem.second()] = 1;
+                            board[i][j] = 0;
+                        }
                     }
                 }
             }

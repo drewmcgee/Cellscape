@@ -113,6 +113,9 @@ class MyTimer extends AnimationTimer {
     private void gravity() {
         record Pair(int first, int second) {}
         List<Pair> diagonal_zeros = new ArrayList<>();
+        boolean left_diagonal = false;
+        boolean right_diagonal = false;
+        // left, right, both, none
         for (int i = App.ROWS - 2; i >= 0; i--) {
             for (int j = 0; j < App.COLUMNS; j++) {
                 if (board[i][j] == 1 && board[i+1][j] == 0) {
@@ -125,16 +128,34 @@ class MyTimer extends AnimationTimer {
                 else if (board[i][j] == 1 && board[i+1][j] == 1) {
                     if ((i < App.ROWS - 1) && (j > 0 && j < App.COLUMNS - 2)) { // not a perfect edge of board condition
                         if (board[i+1][j-1] == 0 || board[i+1][j+1] == 0) {
-                            diagonal_zeros.clear();
+                            left_diagonal = false;
+                            right_diagonal = false;
                             if (board[i+1][j-1] == 0) {
-                                diagonal_zeros.add(new Pair(i+1,j-1));
+                                left_diagonal = true;
                             }
                             if (board[i+1][j+1] == 0) {
-                                diagonal_zeros.add(new Pair(i+1,j+1));
+                                right_diagonal = true;
                             }
-                            Pair randomItem = diagonal_zeros.get(this.rand.nextInt(diagonal_zeros.size()));
-                            board[randomItem.first()][randomItem.second()] = 1;
-                            board[i][j] = 0;
+                            int randDirection = this.rand.nextInt(2);
+                            if (randDirection == 0) {
+                                if (left_diagonal) {
+                                    board[i+1][j-1] = 1;
+                                    board[i][j] = 0;
+                                }
+                                else if (right_diagonal) {
+                                    board[i+1][j+1] = 1;
+                                    board[i][j] = 0;
+                                }
+                            } else {
+                                if (right_diagonal) {
+                                    board[i+1][j+1] = 1;
+                                    board[i][j] = 0;
+                                }
+                                else if (left_diagonal) {
+                                    board[i+1][j-1] = 1;
+                                    board[i][j] = 0;
+                                }
+                            }
                         }
                     }
                 }

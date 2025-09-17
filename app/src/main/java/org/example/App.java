@@ -125,37 +125,16 @@ class MyTimer extends AnimationTimer {
                     board[i+1][j] = 1;
                 }
                 // stacked  block condition, can fall to either diagonal.
-                else if (board[i][j] == 1 && board[i+1][j] == 1) {
-                    if ((i < App.ROWS - 1) && (j > 0 && j < App.COLUMNS - 2)) { // not a perfect edge of board condition
-                        if (board[i+1][j-1] == 0 || board[i+1][j+1] == 0) {
-                            left_diagonal = false;
-                            right_diagonal = false;
-                            if (board[i+1][j-1] == 0) {
-                                left_diagonal = true;
-                            }
-                            if (board[i+1][j+1] == 0) {
-                                right_diagonal = true;
-                            }
-                            int randDirection = this.rand.nextInt(2);
-                            if (randDirection == 0) {
-                                if (left_diagonal) {
-                                    board[i+1][j-1] = 1;
-                                    board[i][j] = 0;
-                                }
-                                else if (right_diagonal) {
-                                    board[i+1][j+1] = 1;
-                                    board[i][j] = 0;
-                                }
-                            } else {
-                                if (right_diagonal) {
-                                    board[i+1][j+1] = 1;
-                                    board[i][j] = 0;
-                                }
-                                else if (left_diagonal) {
-                                    board[i+1][j-1] = 1;
-                                    board[i][j] = 0;
-                                }
-                            }
+                else if (board[i][j] == 1 && board[i + 1][j] == 1) {
+                    if (j > 0 && j < App.COLUMNS - 1) {            // bounds
+                        boolean leftOpen  = board[i + 1][j - 1] == 0;
+                        boolean rightOpen = board[i + 1][j + 1] == 0;
+
+                        if (leftOpen || rightOpen) {
+                            boolean pickLeft = (leftOpen && rightOpen) ? rand.nextBoolean() : leftOpen;
+                            int dj = pickLeft ? -1 : +1;           // policy
+                            board[i + 1][j + dj] = 1;              // single write site
+                            board[i][j] = 0;
                         }
                     }
                 }

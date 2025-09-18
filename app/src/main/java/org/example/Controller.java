@@ -22,8 +22,17 @@ public class Controller {
     }
 
     private static void paint(int[][] board, Rectangle r, MouseEvent e, int row, int col) {
+        paint(board,r,e,row,col,1);
+    }
+
+    private static void paint(int[][] board, Rectangle r, MouseEvent e, int row, int col, int brushSize) {
+
         if (e.isPrimaryButtonDown()) {
-            board[row][col] = 1;
+            for (int i = 0; i < brushSize; i++) {
+                if (col + i < App.COLUMNS) {
+                    board[row][col + i] = 1;
+                }
+            }
         }
     }
 }

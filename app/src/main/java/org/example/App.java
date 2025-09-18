@@ -9,15 +9,13 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.scene.paint.Color;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 
 public class App extends Application {
 
-    public static final int ROWS = 200;
-    public static final int COLUMNS = 200;
+    public static final int ROWS = 100;
+    public static final int COLUMNS = 100;
 
     public final Rectangle[][] cells = new Rectangle[ROWS][COLUMNS];
     public final int[][] board = new int[ROWS][COLUMNS];
@@ -30,7 +28,6 @@ public class App extends Application {
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLUMNS; j++) {
                 Rectangle rectangle = new Rectangle(2,2, Color.BLUE);
-                // rectangle.setStroke(Color.BLACK);
                 gridpane.add(rectangle, j, i);
                 cells[i][j] = rectangle;
                 board[i][j] = 0;
@@ -53,9 +50,6 @@ public class App extends Application {
                         paint((Rectangle) e.getSource(), e, row_index, col_index);
                     }
                 });
-
-
-
             }
         }
         MyTimer loop = new MyTimer(cells, board);
@@ -68,11 +62,7 @@ public class App extends Application {
 
     private void paint(Rectangle r, MouseEvent e, int row, int col) {
         if (e.isPrimaryButtonDown()) {
-            r.setFill(Color.GOLD);
             board[row][col] = 1;
-
-        } else if (e.isSecondaryButtonDown()) {
-            r.setFill(Color.LIGHTGRAY);       // erase
         }
     }
 
@@ -86,7 +76,6 @@ class MyTimer extends AnimationTimer {
     private final Rectangle[][] cells;
     private final int[][] board;
     private final Random rand;
-    private final static int stickingProbability = 30;
 
     MyTimer(Rectangle[][] cells, int[][] board) {
         this.cells = cells;
@@ -102,58 +91,8 @@ class MyTimer extends AnimationTimer {
         };
         if (now - last < 33_000_000) return; // 33ms. don't do anything "inside" an update time step interval.
         last = now;
-        step();
-        render();
+        Policy.step(board, rand);
+        View.render(board, cells);
     }
 
-    private void step() {
-        // iterate board bottom to top
-        gravity();
-    }
-
-    private void gravity() {
-        // left, right, both, none
-        for (int i = App.ROWS - 2; i >= 0; i--) {
-            for (int j = 0; j < App.COLUMNS; j++) {
-                if (board[i][j] == 1 && board[i+1][j] == 0) {
-                    // simulate falling
-                    // you must iterate bottom up.
-                    board[i][j] = 0;
-                    board[i+1][j] = 1;
-                }
-                // stacked  block condition, can fall to either diagonal.
-                else if (board[i][j] == 1 && board[i + 1][j] == 1) {
-                    if (j > 0 && j < App.COLUMNS - 1) {            // bounds
-                        boolean leftOpen  = board[i + 1][j - 1] == 0;
-                        boolean rightOpen = board[i + 1][j + 1] == 0;
-
-                        if (leftOpen || rightOpen) {
-                            boolean pickLeft = (leftOpen && rightOpen) ? rand.nextBoolean() : leftOpen;
-                            int dj = pickLeft ? -1 : +1;   // policy
-
-                            if (rand.nextInt(100) < stickingProbability) {continue;}
-                            board[i + 1][j + dj] = 1;              // single write site
-                            board[i][j] = 0;
-                        }
-                    }
-                }
-            }
-        }
-
-    }
-
-    private void render() {
-        // update cell colors based on board values.
-
-        for (int i = 0; i < App.ROWS; i++) {
-            for (int j = 0; j < App.COLUMNS; j++) {
-                if (board[i][j] == 0) {
-                    cells[i][j].setFill(Color.BLUE);
-                }
-                else if (board[i][j] == 1) {
-                    cells[i][j].setFill(Color.GOLD);
-                }
-            }
-        }
-    }
 }

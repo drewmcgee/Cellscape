@@ -3,7 +3,6 @@ package org.example;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
@@ -14,8 +13,8 @@ import java.util.Random;
 
 public class App extends Application {
 
-    public static final int ROWS = 100;
-    public static final int COLUMNS = 100;
+    public static final int ROWS = 10;
+    public static final int COLUMNS = 10;
 
     public final Rectangle[][] cells = new Rectangle[ROWS][COLUMNS];
     public final int[][] board = new int[ROWS][COLUMNS];
@@ -27,29 +26,11 @@ public class App extends Application {
 
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLUMNS; j++) {
-                Rectangle rectangle = new Rectangle(2,2, Color.BLUE);
+                Rectangle rectangle = new Rectangle(100,100, Color.BLUE);
                 gridpane.add(rectangle, j, i);
                 cells[i][j] = rectangle;
                 board[i][j] = 0;
-
-
-                final int row_index = i;
-                final int col_index = j;
-                // paint the first cell on press
-                rectangle.setOnMousePressed(e -> paint((Rectangle) e.getSource(), e, row_index, col_index));
-
-                // IMPORTANT: start a full-press-drag gesture
-                rectangle.setOnDragDetected(e -> {
-                    rectangle.startFullDrag();
-                    e.consume();
-                });
-
-                // paint as you drag into other cells
-                rectangle.setOnMouseDragEntered(e -> {
-                    if (e.isPrimaryButtonDown() || e.isSecondaryButtonDown()) {
-                        paint((Rectangle) e.getSource(), e, row_index, col_index);
-                    }
-                });
+                Controller.attachInputEventHandling(board, rectangle, i, j);
             }
         }
         MyTimer loop = new MyTimer(cells, board);
@@ -58,12 +39,6 @@ public class App extends Application {
         stage.setTitle("JavaFX is up!");
         stage.setScene(new Scene(gridpane));
         stage.show();
-    }
-
-    private void paint(Rectangle r, MouseEvent e, int row, int col) {
-        if (e.isPrimaryButtonDown()) {
-            board[row][col] = 1;
-        }
     }
 
     public static void main(String[] args) {
@@ -87,12 +62,14 @@ class MyTimer extends AnimationTimer {
     public void handle(long now) {
         if (last == 0) {
             last = now;
+            View.render(board, cells);
             return;
         };
         if (now - last < 33_000_000) return; // 33ms. don't do anything "inside" an update time step interval.
         last = now;
-        Policy.step(board, rand);
         View.render(board, cells);
+        Policy.step(board, rand);
+
     }
 
 }

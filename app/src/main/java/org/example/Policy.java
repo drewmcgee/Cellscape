@@ -11,8 +11,8 @@ public class Policy {
 
     private void gravity(DirtyWriter out) {
         // left, right, both, none
-        for (int i = App.ROWS - 2; i >= 0; i--) {
-            for (int j = 0; j < App.COLUMNS; j++) {
+        for (int i = board.length - 2; i >= 0; i--) {
+            for (int j = 0; j < board[0].length; j++) {
                 if (board[i][j] == 0) {
                     continue;
                 }
@@ -29,7 +29,7 @@ public class Policy {
                 // stacked  block condition, can fall to either diagonal.
                 else if (board[i][j] == 1 && board[i + 1][j] == 1) {
                     boolean leftOpen = j - 1 >= 0 && board[i + 1][j - 1] == 0;
-                    boolean rightOpen = j + 1 < App.COLUMNS && board[i + 1][j + 1] == 0;
+                    boolean rightOpen = j + 1 < board[0].length && board[i + 1][j + 1] == 0;
 
                     if (leftOpen || rightOpen) {
                         boolean pickLeft = (leftOpen && rightOpen) ? rand.nextBoolean() : leftOpen;

@@ -13,8 +13,8 @@ public class View {
     void render(int[][] board) {
         // update cell colors based on board values.
 
-        for (int i = 0; i < App.ROWS; i++) {
-            for (int j = 0; j < App.COLUMNS; j++) {
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board[0].length; j++) {
                 if (board[i][j] == 0) {
                     cells[i][j].setFill(Color.BLUE);
                 } else if (board[i][j] == 1) {

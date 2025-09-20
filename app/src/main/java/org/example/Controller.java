@@ -34,7 +34,7 @@ public class Controller {
     private void paint(Rectangle r, MouseEvent e, int row, int col, int brushSize) {
         if (e.isPrimaryButtonDown()) {
             for (int i = 0; i < brushSize; i++) {
-                if (col + i < App.COLUMNS) {
+                if (col + i < board[0].length) {
                     // board[row][col + i] = 1;
                     this.board[row + i][col] = 1;
                     out.write(row, col + i);

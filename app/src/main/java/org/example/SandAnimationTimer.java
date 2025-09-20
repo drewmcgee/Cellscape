@@ -21,14 +21,12 @@ class SandAnimationTimer extends AnimationTimer {
         if (last == 0) {
             last = now;
             view.render(board);
-            dirtyBuffer.clear();
             return;
         }
         ;
         if (now - last < 33_000_000) return; // 33ms. don't do anything "inside" an update time step interval.
         last = now;
-        view.renderDirtyCells(board, dirtyBuffer.getChangeLog());
-        dirtyBuffer.clear();
+        view.renderDirtyCells(board, dirtyBuffer);
         policy.step(dirtyBuffer);
 
     }

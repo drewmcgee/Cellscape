@@ -24,14 +24,15 @@ public class View {
         }
     }
 
-    void renderDirtyCells(int[][] board, List<int[]> dirtyIdxs) {
+    void renderDirtyCells(int[][] board, DirtyBuffer dirtyBuffer) {
         // update cell colors based on board values.
-        for (int[] changeIndexes : dirtyIdxs) {
-            if (board[changeIndexes[0]][changeIndexes[1]] == 0) {
-                cells[changeIndexes[0]][changeIndexes[1]].setFill(Color.BLUE);
-            } else if (board[changeIndexes[0]][changeIndexes[1]] == 1) {
-                cells[changeIndexes[0]][changeIndexes[1]].setFill(Color.GOLD);
+        dirtyBuffer.forEachAndClear((r,c) -> {
+            if (board[r][c] == 0) {
+                cells[r][c].setFill(Color.BLUE);
             }
-        }
+            else if (board[r][c] == 1) {
+                cells[r][c].setFill(Color.GOLD);
+            }
+        });
     }
 }

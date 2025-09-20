@@ -26,27 +26,24 @@ public class Policy {
                 }
                 // stacked  block condition, can fall to either diagonal.
                 else if (board[i][j] == 1 && board[i + 1][j] == 1) {
-                    if (j > 0 && j < App.COLUMNS - 1) {            // bounds
-                        boolean leftOpen = board[i + 1][j - 1] == 0;
-                        boolean rightOpen = board[i + 1][j + 1] == 0;
+                    boolean leftOpen = j - 1 >= 0 && board[i + 1][j - 1] == 0;
+                    boolean rightOpen = j + 1 < App.COLUMNS && board[i + 1][j + 1] == 0;
 
-                        if (leftOpen || rightOpen) {
-                            boolean pickLeft = (leftOpen && rightOpen) ? rand.nextBoolean() : leftOpen;
-                            int dj = pickLeft ? -1 : +1;   // policy
+                    if (leftOpen || rightOpen) {
+                        boolean pickLeft = (leftOpen && rightOpen) ? rand.nextBoolean() : leftOpen;
+                        int dj = pickLeft ? -1 : +1;   // policy
 
-                            if (rand.nextInt(100) < stickingProbability) {
-                                continue;
-                            }
-                            board[i + 1][j + dj] = 1;              // single write site
-                            board[i][j] = 0;
-                            changeLog.add(new int[]{i+ 1, j + dj});
-                            changeLog.add(new int[]{i, j});
+                        if (rand.nextInt(100) < stickingProbability) {
+                            continue;
                         }
+                        board[i + 1][j + dj] = 1;              // single write site
+                        board[i][j] = 0;
+                        changeLog.add(new int[]{i + 1, j + dj});
+                        changeLog.add(new int[]{i, j});
                     }
                 }
             }
         }
-
     }
 
     public static void step(int[][] board, Random rand) {

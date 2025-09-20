@@ -1,14 +1,15 @@
 package org.example;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 public class Policy {
-    private final static int stickingProbability = 30;
-    public static List<int[]> changeLog = new ArrayList<int[]>();
+    private final int stickingProbability;
+    private final int[][] board;
+    private final Random rand;
 
-    public static void gravity(int[][] board, Random rand) {
+    Policy(int[][] board, Random rand, int stickingProbability) {this.board = board; this.rand = rand; this.stickingProbability = stickingProbability;}
+
+    private void gravity(DirtyWriter out) {
         // left, right, both, none
         for (int i = App.ROWS - 2; i >= 0; i--) {
             for (int j = 0; j < App.COLUMNS; j++) {
@@ -20,8 +21,9 @@ public class Policy {
                     // you must iterate bottom up.
                     board[i][j] = 0;
                     board[i + 1][j] = 1;
-                    changeLog.add(new int[]{i, j});
-                    changeLog.add(new int[]{i + 1, j});
+                    out.write(i,j);
+                    out.write(i + 1,j);
+
 
                 }
                 // stacked  block condition, can fall to either diagonal.
@@ -38,16 +40,16 @@ public class Policy {
                         }
                         board[i + 1][j + dj] = 1;              // single write site
                         board[i][j] = 0;
-                        changeLog.add(new int[]{i + 1, j + dj});
-                        changeLog.add(new int[]{i, j});
+                        out.write(i + 1, j + dj);
+                        out.write(i,j);
                     }
                 }
             }
         }
     }
 
-    public static void step(int[][] board, Random rand) {
+    public void step(DirtyWriter buffer) {
         // iterate board bottom to top
-        gravity(board, rand);
+        gravity(buffer);
     }
 }

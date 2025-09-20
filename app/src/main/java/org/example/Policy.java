@@ -1,9 +1,12 @@
 package org.example;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class Policy {
     private final static int stickingProbability = 30;
+    public static List<int[]> changeLog = new ArrayList<int[]>();
 
     public static void gravity(int[][] board, Random rand) {
         // left, right, both, none
@@ -17,6 +20,9 @@ public class Policy {
                     // you must iterate bottom up.
                     board[i][j] = 0;
                     board[i + 1][j] = 1;
+                    changeLog.add(new int[]{i, j});
+                    changeLog.add(new int[]{i + 1, j});
+
                 }
                 // stacked  block condition, can fall to either diagonal.
                 else if (board[i][j] == 1 && board[i + 1][j] == 1) {
@@ -33,6 +39,8 @@ public class Policy {
                             }
                             board[i + 1][j + dj] = 1;              // single write site
                             board[i][j] = 0;
+                            changeLog.add(new int[]{i+ 1, j + dj});
+                            changeLog.add(new int[]{i, j});
                         }
                     }
                 }

@@ -67,7 +67,8 @@ class MyTimer extends AnimationTimer {
         };
         if (now - last < 33_000_000) return; // 33ms. don't do anything "inside" an update time step interval.
         last = now;
-        View.render(board, cells);
+        //View.render(board, cells);
+        View.renderChangedCells(board,cells,Policy.changeLog);
         Policy.step(board, rand);
 
     }

@@ -13,8 +13,8 @@ public class App extends Application {
     public static final int ROWS = 100;
     public static final int COLUMNS = 100;
 
-    public final Rectangle[][] cells = new Rectangle[ROWS][COLUMNS];
-    public final int[][] board = new int[ROWS][COLUMNS];
+    private final Rectangle[][] cells = new Rectangle[ROWS][COLUMNS];
+    private final int[][] board = new int[ROWS][COLUMNS];
 
     @Override
     public void start(Stage stage) {

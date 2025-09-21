@@ -12,7 +12,7 @@ public final class DirtyBuffer implements DirtyWriter {
     @Override
     public void write(int row, int col) {
         if (size == buf.length) buf = Arrays.copyOf(buf, buf.length << 1);
-        buf[size++] = pack(row, col); // use your pack()
+        buf[size++] = pack(row, col);
     }
 
     /** Iterate all entries (row,col) and clear in one pass (no list escapes). */

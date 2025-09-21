@@ -35,4 +35,15 @@ public class View {
             }
         });
     }
+
+    void renderCell(int[][] board, int r, int c) {
+        // update cell colors based on board values.
+        if (board[r][c] == 0) {
+            cells[r][c].setFill(Color.BLUE);
+        }
+        else if (board[r][c] == 1) {
+            cells[r][c].setFill(Color.GOLD);
+        }
+
+    }
 }

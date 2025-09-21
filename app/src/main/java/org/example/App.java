@@ -21,6 +21,9 @@ public class App extends Application {
 
         GridPane gridpane = new GridPane();
 
+        // Apply a prebuilt scenario - just change this line to try different scenarios!
+        PrebuiltScenario.PYRAMID.apply(board);
+
         DirtyBuffer dirty = new DirtyBuffer();
         Controller controller = new Controller(board, dirty);
         View view = new View(cells);
@@ -42,7 +45,6 @@ public class App extends Application {
                 Rectangle rectangle = new Rectangle(5,5, Color.BLUE);
                 gridpane.add(rectangle, j, i);
                 cells[i][j] = rectangle;
-                board[i][j] = 0;
                 controller.attachInputEventHandling(rectangle, i, j);
             }
         }

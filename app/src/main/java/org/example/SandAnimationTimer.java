@@ -27,8 +27,7 @@ class SandAnimationTimer extends AnimationTimer {
         if (now - last < 33_000_000) return; // 33ms. don't do anything "inside" an update time step interval.
         last = now;
         dirtyBuffer.forEachAndClear((r,c) -> {view.renderCell(board, r, c);});
-        DirtyWriter writer = dirtyBuffer;
-        policy.step(writer);
+        policy.step(dirtyBuffer);
 
     }
 

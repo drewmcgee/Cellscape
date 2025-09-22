@@ -76,16 +76,6 @@ public class SimulationView {
         for (int i = 0; i < App.ROWS; i++) {
             for (int j = 0; j < App.COLUMNS; j++) {
                 Rectangle cell = CellFactory.createCell();
-                
-                // Add mouse event handling for custom setup
-                final int row = i;
-                final int col = j;
-                cell.setOnMouseClicked(e -> {
-                    if (!isRunning) { // Only allow editing in preview mode
-                        toggleCell(row, col);
-                    }
-                });
-                
                 simulationGrid.add(cell, j, i);
                 cells[i][j] = cell;
             }
@@ -124,8 +114,8 @@ public class SimulationView {
     
     private void createSimulationComponents() {
         dirty = new DirtyBuffer();
-        controller = new Controller(board, dirty);
         view = new View(cells);
+        controller = new Controller(board, dirty, view);
         policy = new Policy(board, new Random(42), 30);
         
         // Attach controller to cells
@@ -153,16 +143,6 @@ public class SimulationView {
                 startSimulation();
             }
         });
-    }
-    
-    private void toggleCell(int row, int col) {
-        if (board[row][col] == 1) {
-            board[row][col] = 0;
-            cells[row][col].setFill(Color.BLUE);
-        } else {
-            board[row][col] = 1;
-            cells[row][col].setFill(Color.ORANGE);
-        }
     }
     
     private void updatePreview() {
@@ -201,11 +181,5 @@ public class SimulationView {
         stage.setTitle("FallingSand - Simulation");
         stage.setScene(scene);
         stage.show();
-    }
-    
-    public void stop() {
-        if (animationTimer != null) {
-            animationTimer.stop();
-        }
     }
 }

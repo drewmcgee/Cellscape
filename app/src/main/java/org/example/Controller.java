@@ -6,9 +6,10 @@ import javafx.scene.shape.Rectangle;
 public class Controller {
     private final int[][] board;
     private final DirtyWriter out;
+    private final View view;
     private static final int DEFAULT_BRUSH_RADIUS = 5;
 
-    Controller(int[][] board, DirtyWriter out) {this.board = board; this.out = out;}
+    Controller(int[][] board, DirtyWriter out, View view) {this.board = board; this.out = out; this.view = view;}
 
     void attachInputEventHandling(Rectangle rectangle, int row_index, int col_index) {
         rectangle.setOnMousePressed(e -> paint((Rectangle) e.getSource(), e, row_index, col_index));
@@ -38,6 +39,8 @@ public class Controller {
                     // board[row][col + i] = 1;
                     this.board[row + i][col] = 1;
                     out.write(row, col + i);
+                    view.renderCell(board, row + i, col);
+
                 }
             }
         }

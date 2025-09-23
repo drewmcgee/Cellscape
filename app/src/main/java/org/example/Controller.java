@@ -8,8 +8,13 @@ public class Controller {
     private final DirtyWriter out;
     private final View view;
     private static final int DEFAULT_BRUSH_RADIUS = 5;
+    private ParticleType selectedParticleType = ParticleType.SAND;
 
     Controller(int[][] board, DirtyWriter out, View view) {this.board = board; this.out = out; this.view = view;}
+    
+    public void setSelectedParticleType(ParticleType particleType) {
+        this.selectedParticleType = particleType;
+    }
 
     void attachInputEventHandling(Rectangle rectangle, int row_index, int col_index) {
         rectangle.setOnMousePressed(e -> paint((Rectangle) e.getSource(), e, row_index, col_index));
@@ -36,11 +41,9 @@ public class Controller {
         if (e.isPrimaryButtonDown()) {
             for (int i = 0; i < brushSize; i++) {
                 if (col + i < board[0].length) {
-                    // board[row][col + i] = 1;
-                    this.board[row + i][col] = 1;
+                    this.board[row + i][col] = selectedParticleType.getId();
                     out.write(row, col + i);
                     view.renderCell(board, row + i, col);
-
                 }
             }
         }

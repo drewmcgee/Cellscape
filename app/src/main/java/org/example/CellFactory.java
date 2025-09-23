@@ -9,16 +9,13 @@ import javafx.scene.shape.Rectangle;
  * to change cell implementation in the future.
  */
 public class CellFactory {
-    
-    private static final int CELL_SIZE = 5;
-    private static final Color DEFAULT_COLOR = Color.BLUE;
-    
+
     /**
      * Creates a standard cell with default configuration
      * @return A Rectangle configured as a simulation cell
      */
     public static Rectangle createCell() {
-        return new Rectangle(CELL_SIZE, CELL_SIZE, DEFAULT_COLOR);
+        return new Rectangle(Constants.CELL_SIZE, Constants.CELL_SIZE, Constants.DEFAULT_COLOR);
     }
     
     /**
@@ -27,7 +24,7 @@ public class CellFactory {
      * @return A Rectangle configured as a simulation cell
      */
     public static Rectangle createCell(int size) {
-        return new Rectangle(size, size, DEFAULT_COLOR);
+        return new Rectangle(size, size, Constants.DEFAULT_COLOR);
     }
     
     /**

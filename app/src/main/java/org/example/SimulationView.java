@@ -23,10 +23,9 @@ public class SimulationView {
     private final Stage stage;
     private final int[][] board;
     private final Rectangle[][] cells;
-    
-    // UI Components (shared between preview and running)
-    private GridPane simulationGrid;
+
     private ComboBox<PrebuiltScenario> scenarioComboBox;
+    private ComboBox<ParticleType> particleTypeComboBox;
     private Button actionButton;
     private Button pauseButton;
     private Label statusLabel;
@@ -67,8 +66,9 @@ public class SimulationView {
         
         statusLabel = new Label("Preview");
         statusLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-        
-        simulationGrid = new GridPane();
+
+        // UI Components (shared between preview and running)
+        GridPane simulationGrid = new GridPane();
         simulationGrid.setHgap(0);
         simulationGrid.setVgap(0);
         simulationGrid.setAlignment(Pos.CENTER);
@@ -97,6 +97,14 @@ public class SimulationView {
         scenarioComboBox.setValue(selectedScenario);
         scenarioComboBox.setMinWidth(150);
         
+        Label particleLabel = new Label("Drawing Tool:");
+        particleLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+        
+        particleTypeComboBox = new ComboBox<>();
+        particleTypeComboBox.getItems().addAll(ParticleType.values());
+        particleTypeComboBox.setValue(ParticleType.SAND);
+        particleTypeComboBox.setMinWidth(150);
+        
         Label customLabel = new Label("Or click cells to create custom setup");
         customLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: #666;");
         
@@ -109,7 +117,7 @@ public class SimulationView {
         pauseButton.setMinWidth(150);
         pauseButton.setVisible(false);
         
-        rightPanel.getChildren().addAll(scenarioLabel, scenarioComboBox, customLabel, actionButton, pauseButton);
+        rightPanel.getChildren().addAll(scenarioLabel, scenarioComboBox, particleLabel, particleTypeComboBox, customLabel, actionButton, pauseButton);
         
         // Add panels to main container
         mainContainer.getChildren().addAll(leftPanel, rightPanel);
@@ -122,6 +130,7 @@ public class SimulationView {
         dirty = new DirtyBuffer();
         view = new View(cells);
         controller = new Controller(board, dirty, view);
+        controller.setSelectedParticleType(ParticleType.SAND); // Set default
         policy = new Policy(board, new Random(42), 30);
         
         // Attach controller to cells
@@ -139,6 +148,12 @@ public class SimulationView {
             if (!isRunning) {
                 updatePreview();
             }
+        });
+        
+        // Particle type selection
+        particleTypeComboBox.setOnAction(e -> {
+            ParticleType selectedType = particleTypeComboBox.getValue();
+            controller.setSelectedParticleType(selectedType);
         });
         
         // Action button (Start/Reset)

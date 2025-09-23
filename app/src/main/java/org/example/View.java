@@ -3,8 +3,6 @@ package org.example;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
-import java.util.List;
-
 public class View {
     private final Rectangle[][] cells;
 
@@ -16,33 +14,24 @@ public class View {
         for (int i = 0; i < board.length; i++) {
             for (int j = 0; j < board[0].length; j++) {
                 if (board[i][j] == 0) {
-                    cells[i][j].setFill(Color.BLUE);
+                    cells[i][j].setFill(Constants.DEFAULT_COLOR);
                 } else if (board[i][j] == 1) {
-                    cells[i][j].setFill(Color.GOLD);
+                    cells[i][j].setFill(Constants.COLOR_ONE);
                 }
             }
         }
     }
 
-    void renderDirtyCells(int[][] board, DirtyBuffer dirtyBuffer) {
-        // update cell colors based on board values.
-        dirtyBuffer.forEachAndClear((r,c) -> {
-            if (board[r][c] == 0) {
-                cells[r][c].setFill(Color.BLUE);
-            }
-            else if (board[r][c] == 1) {
-                cells[r][c].setFill(Color.GOLD);
-            }
-        });
-    }
-
     void renderCell(int[][] board, int r, int c) {
         // update cell colors based on board values.
         if (board[r][c] == 0) {
-            cells[r][c].setFill(Color.BLUE);
+            cells[r][c].setFill(Constants.DEFAULT_COLOR);
         }
         else if (board[r][c] == 1) {
-            cells[r][c].setFill(Color.GOLD);
+            cells[r][c].setFill(Constants.COLOR_ONE);
+        }
+        else if (board[r][c] == 2) {
+            cells[r][c].setFill(Constants.COLOR_TWO);
         }
 
     }

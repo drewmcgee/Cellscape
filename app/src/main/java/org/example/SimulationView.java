@@ -9,7 +9,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 
@@ -29,6 +28,7 @@ public class SimulationView {
     private GridPane simulationGrid;
     private ComboBox<PrebuiltScenario> scenarioComboBox;
     private Button actionButton;
+    private Button pauseButton;
     private Label statusLabel;
     private Scene scene;
     
@@ -41,6 +41,7 @@ public class SimulationView {
     
     // State
     private boolean isRunning = false;
+    private boolean isStarted = false;
     private PrebuiltScenario selectedScenario = PrebuiltScenario.PYRAMID;
     
     public SimulationView(Stage stage, int[][] board, Rectangle[][] cells) {
@@ -50,7 +51,7 @@ public class SimulationView {
         
         createUI();
         createSimulationComponents();
-        setupEventHandlers();
+        setupUserMenuHandlers();
         updatePreview();
     }
     
@@ -102,8 +103,13 @@ public class SimulationView {
         actionButton = new Button("Start Simulation");
         actionButton.setStyle("-fx-font-size: 16px; -fx-padding: 10 20; -fx-background-color: #4CAF50; -fx-text-fill: white;");
         actionButton.setMinWidth(150);
+
+        pauseButton = new Button("Pause");
+        pauseButton.setStyle("-fx-font-size: 16px; -fx-padding: 10 20; -fx-background-color: rgba(215,92,16,0.97); -fx-text-fill: white;");
+        pauseButton.setMinWidth(150);
+        pauseButton.setVisible(false);
         
-        rightPanel.getChildren().addAll(scenarioLabel, scenarioComboBox, customLabel, actionButton);
+        rightPanel.getChildren().addAll(scenarioLabel, scenarioComboBox, customLabel, actionButton, pauseButton);
         
         // Add panels to main container
         mainContainer.getChildren().addAll(leftPanel, rightPanel);
@@ -126,7 +132,7 @@ public class SimulationView {
         }
     }
     
-    private void setupEventHandlers() {
+    private void setupUserMenuHandlers() {
         // Scenario selection
         scenarioComboBox.setOnAction(e -> {
             selectedScenario = scenarioComboBox.getValue();
@@ -137,14 +143,28 @@ public class SimulationView {
         
         // Action button (Start/Reset)
         actionButton.setOnAction(e -> {
-            if (isRunning) {
+            if (isStarted) {
                 resetToPreview();
             } else {
                 startSimulation();
             }
         });
+
+        // Pause Button
+        pauseButton.setOnAction(e -> {
+            if (isRunning) {pauseSimulation();}
+            else {pauseButton.setText("Pause"); startSimulation();}
+        });
     }
-    
+
+    private void pauseSimulation() {
+        animationTimer.stop();
+        isRunning = false;
+        pauseButton.setText("Resume");
+
+
+    }
+
     private void updatePreview() {
         Scenarios.clear(board);
         selectedScenario.apply(board);
@@ -153,9 +173,13 @@ public class SimulationView {
     
     private void startSimulation() {
         isRunning = true;
+        isStarted = true;
         statusLabel.setText("Simulation");
         actionButton.setText("Reset to Preview");
         actionButton.setStyle("-fx-font-size: 16px; -fx-padding: 10 20; -fx-background-color: #f44336; -fx-text-fill: white;");
+
+        pauseButton.setText("Pause");
+        pauseButton.setVisible(true);
         
         // Start animation
         animationTimer = new SandAnimationTimer(board, view, policy, dirty);
@@ -164,9 +188,12 @@ public class SimulationView {
     
     private void resetToPreview() {
         isRunning = false;
+        isStarted = false;
         statusLabel.setText("Preview");
         actionButton.setText("Start Simulation");
         actionButton.setStyle("-fx-font-size: 16px; -fx-padding: 10 20; -fx-background-color: #4CAF50; -fx-text-fill: white;");
+
+        pauseButton.setVisible(false);
         
         // Stop animation
         if (animationTimer != null) {

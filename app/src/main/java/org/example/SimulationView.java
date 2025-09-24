@@ -28,6 +28,7 @@ public class SimulationView {
     private ComboBox<ParticleType> particleTypeComboBox;
     private Button actionButton;
     private Button pauseButton;
+    private Button nextButton;
     private Label statusLabel;
     private Scene scene;
     
@@ -48,13 +49,13 @@ public class SimulationView {
         this.board = board;
         this.cells = cells;
         
-        createUI();
+        createUIVisualComponents();
         createSimulationComponents();
         setupUserMenuHandlers();
         updatePreview();
     }
     
-    private void createUI() {
+    private void createUIVisualComponents() {
         // Main container
         HBox mainContainer = new HBox(20);
         mainContainer.setPadding(new Insets(20));
@@ -116,8 +117,14 @@ public class SimulationView {
         pauseButton.setStyle("-fx-font-size: 16px; -fx-padding: 10 20; -fx-background-color: rgba(215,92,16,0.97); -fx-text-fill: white;");
         pauseButton.setMinWidth(150);
         pauseButton.setVisible(false);
+
+
+        nextButton = new Button("Next Frame");
+        nextButton.setStyle("-fx-font-size: 16px; -fx-padding: 10 20; -fx-background-color: rgba(16,185,215,0.97); -fx-text-fill: white;");
+        nextButton.setMinWidth(150);
+        nextButton.setVisible(true);
         
-        rightPanel.getChildren().addAll(scenarioLabel, scenarioComboBox, particleLabel, particleTypeComboBox, customLabel, actionButton, pauseButton);
+        rightPanel.getChildren().addAll(scenarioLabel, scenarioComboBox, particleLabel, particleTypeComboBox, customLabel, actionButton, pauseButton, nextButton);
         
         // Add panels to main container
         mainContainer.getChildren().addAll(leftPanel, rightPanel);
@@ -170,6 +177,18 @@ public class SimulationView {
             if (isRunning) {pauseSimulation();}
             else {pauseButton.setText("Pause"); startSimulation();}
         });
+
+        // Next Step Button
+        nextButton.setOnAction(e -> {
+            if (isRunning) {
+                pauseSimulation();
+            }
+            // TO-DO replace with the stepAndRender method from Simulation class
+            dirty.forEachAndClear((r,c) -> {view.renderCell(board, r, c);});
+            policy.step(dirty);
+        });
+
+
     }
 
     private void pauseSimulation() {

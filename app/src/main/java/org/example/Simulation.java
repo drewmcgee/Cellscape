@@ -19,6 +19,11 @@ class Simulation  {
         dirtyBuffer.forEachAndClear((r,c) -> {/* NOOP */});
     }
 
+    public void stepAndRender(View view) {
+        policy.step(dirtyBuffer);
+        dirtyBuffer.forEachAndClear((r,c) -> {view.renderCell(board, r, c);});
+    }
+
     public void stepN(int n) {
         for (int i = 0; i < n; i++) {step();}
     }

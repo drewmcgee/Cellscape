@@ -10,7 +10,7 @@ public class App extends Application {
     public static final int COLUMNS = 100;
 
     private final Rectangle[][] cells = new Rectangle[ROWS][COLUMNS];
-    private final int[][] board = new int[ROWS][COLUMNS];
+    private final SimulationBoard board = new SimulationBoard(ROWS, COLUMNS);
     private SimulationView simulationView;
 
     @Override

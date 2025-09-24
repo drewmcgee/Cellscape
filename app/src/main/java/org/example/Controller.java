@@ -4,13 +4,13 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.shape.Rectangle;
 
 public class Controller {
-    private final int[][] board;
+    private final SimulationBoard board;
     private final DirtyWriter out;
     private final View view;
     private static final int DEFAULT_BRUSH_RADIUS = 5;
     private ParticleType selectedParticleType = ParticleType.SAND;
 
-    Controller(int[][] board, DirtyWriter out, View view) {this.board = board; this.out = out; this.view = view;}
+    Controller(SimulationBoard board, DirtyWriter out, View view) {this.board = board; this.out = out; this.view = view;}
     
     public void setSelectedParticleType(ParticleType particleType) {
         this.selectedParticleType = particleType;
@@ -40,8 +40,8 @@ public class Controller {
     private void paint(Rectangle r, MouseEvent e, int row, int col, int brushSize) {
         if (e.isPrimaryButtonDown()) {
             for (int i = 0; i < brushSize; i++) {
-                if (col + i < board[0].length) {
-                    this.board[row + i][col] = selectedParticleType.getId();
+                if (board.isValid(row + i, col)) {
+                    board.setParticle(row + i, col, selectedParticleType);
                     out.write(row, col + i);
                     view.renderCell(board, row + i, col);
                 }

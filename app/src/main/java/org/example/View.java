@@ -9,8 +9,7 @@ public class View {
     View(Rectangle[][] cells) {this.cells = cells;}
 
     void render(int[][] board) {
-        // update cell colors based on board values.
-
+        // Legacy method - update cell colors based on board values.
         for (int i = 0; i < board.length; i++) {
             for (int j = 0; j < board[0].length; j++) {
                 if (board[i][j] == 0) {
@@ -22,8 +21,22 @@ public class View {
         }
     }
 
+    void render(SimulationBoard board) {
+        // Preferred method - update cell colors using domain object
+        for (int i = 0; i < board.getRows(); i++) {
+            for (int j = 0; j < board.getCols(); j++) {
+                ParticleType particle = board.getParticle(i, j);
+                switch (particle) {
+                    case EMPTY -> cells[i][j].setFill(Constants.DEFAULT_COLOR);
+                    case SAND -> cells[i][j].setFill(Constants.COLOR_ONE);
+                    case WATER -> cells[i][j].setFill(Constants.COLOR_TWO);
+                }
+            }
+        }
+    }
+
     void renderCell(int[][] board, int r, int c) {
-        // update cell colors based on board values.
+        // Legacy method - update cell colors based on board values.
         if (board[r][c] == 0) {
             cells[r][c].setFill(Constants.DEFAULT_COLOR);
         }
@@ -33,6 +46,17 @@ public class View {
         else if (board[r][c] == 2) {
             cells[r][c].setFill(Constants.COLOR_TWO);
         }
+    }
 
+    void renderCell(SimulationBoard board, int r, int c) {
+        // Preferred method - update cell color using domain object
+        if (!board.isValid(r, c)) return;
+        
+        ParticleType particle = board.getParticle(r, c);
+        switch (particle) {
+            case EMPTY -> cells[r][c].setFill(Constants.DEFAULT_COLOR);
+            case SAND -> cells[r][c].setFill(Constants.COLOR_ONE);
+            case WATER -> cells[r][c].setFill(Constants.COLOR_TWO);
+        }
     }
 }

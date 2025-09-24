@@ -19,10 +19,29 @@ public enum PrebuiltScenario {
     PrebuiltScenario(Applier a) { this.apply = a; }
     
     /**
-     * Applies this scenario to the given board
+     * Applies this scenario to the given board (legacy method)
      * @param board The board to modify
      */
     public void apply(int[][] board) {
         this.apply.apply(board);
+    }
+    
+    /**
+     * Applies this scenario to the given board using domain object.
+     * Preferred method - use this for new code.
+     * @param board The board to modify
+     */
+    public void apply(SimulationBoard board) {
+        // Use the new SimulationBoard-based scenario methods
+        switch (this) {
+            case EMPTY -> Scenarios.clear(board);
+            case PYRAMID -> Scenarios.pyramid(board, 2, board.getCols()/2, 30);
+            case TOWER -> Scenarios.tower(board, 3, board.getRows()/2);
+            case WALL -> Scenarios.wall(board, 5);
+            case DIAGONAL -> Scenarios.diagonal(board, 3);
+            case SPRINKLE -> Scenarios.sprinkle(board, 0.05, 42L);
+            case CHECKERBOARD -> Scenarios.checkerboard(board, 5);
+            case SPIRAL -> Scenarios.spiral(board, Math.min(board.getRows(), board.getCols())/2);
+        }
     }
 }

@@ -6,9 +6,9 @@ import java.util.Random;
 class Simulation  {
     private final Policy policy;
     private final DirtyBuffer dirtyBuffer;
-    private final int[][] board;
+    private final SimulationBoard board;
 
-    Simulation(int[][] board) {
+    Simulation(SimulationBoard board) {
         this.board = board;
         this.policy = new Policy(board, new Random(42), 30);
         this.dirtyBuffer = new DirtyBuffer();

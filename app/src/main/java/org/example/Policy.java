@@ -4,13 +4,19 @@ import java.util.Random;
 
 public class Policy {
     private final int stickingProbability;
-    private final int[][] board;
+    private final SimulationBoard simulationBoard;
+    private final int[][] board; // Legacy access - will be removed eventually
     private final Random rand;
     private final int EMPTY = 0;
     private final int SAND = 1;
     private final int WATER = 2;
 
-    Policy(int[][] board, Random rand, int stickingProbability) {this.board = board; this.rand = rand; this.stickingProbability = stickingProbability;}
+    Policy(SimulationBoard simulationBoard, Random rand, int stickingProbability) {
+        this.simulationBoard = simulationBoard; 
+        this.board = simulationBoard.getRawBoard(); // For gradual migration
+        this.rand = rand; 
+        this.stickingProbability = stickingProbability;
+    }
 
     private static class Alternator {
         private int binary;

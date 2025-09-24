@@ -4,12 +4,12 @@ import javafx.animation.AnimationTimer;
 
 class SandAnimationTimer extends AnimationTimer {
     private long last = 0;
-    private final int[][] board;
+    private final SimulationBoard board;
     private final View view;
     private final Policy policy;
     private final DirtyBuffer dirtyBuffer;
 
-    SandAnimationTimer(int[][] board, View view, Policy policy, DirtyBuffer dirtyBuffer) {
+    SandAnimationTimer(SimulationBoard board, View view, Policy policy, DirtyBuffer dirtyBuffer) {
         this.board = board;
         this.view = view;
         this.policy = policy;

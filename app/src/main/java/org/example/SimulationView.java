@@ -21,7 +21,7 @@ import java.util.Random;
 public class SimulationView {
     
     private final Stage stage;
-    private final int[][] board;
+    private final SimulationBoard board;
     private final Rectangle[][] cells;
 
     private ComboBox<PrebuiltScenario> scenarioComboBox;
@@ -44,7 +44,7 @@ public class SimulationView {
     private boolean isStarted = false;
     private PrebuiltScenario selectedScenario = PrebuiltScenario.PYRAMID;
     
-    public SimulationView(Stage stage, int[][] board, Rectangle[][] cells) {
+    public SimulationView(Stage stage, SimulationBoard board, Rectangle[][] cells) {
         this.stage = stage;
         this.board = board;
         this.cells = cells;
@@ -201,7 +201,7 @@ public class SimulationView {
 
     private void updatePreview() {
         Scenarios.clear(board);
-        selectedScenario.apply(board);
+        selectedScenario.apply(board);  // Now uses SimulationBoard version
         view.render(board);
     }
     

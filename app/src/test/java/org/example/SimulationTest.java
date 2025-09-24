@@ -40,7 +40,7 @@ final class SimulationTest {
         int[][] board = zeros(rows, cols);
         board[0][c] = 1; // grain at top, same column empty below
 
-        Simulation sim = new Simulation(board);
+        Simulation sim = new Simulation(new SimulationBoard(board));
         sim.stepN(10);
 
         // Expect grain at bottom in same column, nothing else changed
@@ -65,7 +65,7 @@ final class SimulationTest {
 
         int[][] before = deepCopy(board);
 
-        Simulation sim = new Simulation(board);
+        Simulation sim = new Simulation(new SimulationBoard(board));
         sim.stepN(20);
 
         assertBoardsEqual(before, board);
@@ -82,7 +82,7 @@ final class SimulationTest {
         for (int i = 0; i < 10; i++) board[i][i] = 1;
 
         int massBefore = sum(board);
-        Simulation sim = new Simulation(board);
+        Simulation sim = new Simulation(new SimulationBoard(board));
         sim.stepN(500);
 
         assertEquals(massBefore, sum(board));
@@ -101,8 +101,8 @@ final class SimulationTest {
 
         int[][] b = deepCopy(a);
 
-        Simulation sim1 = new Simulation(a);
-        Simulation sim2 = new Simulation(b);
+        Simulation sim1 = new Simulation(new SimulationBoard(a));
+        Simulation sim2 = new Simulation(new SimulationBoard(b));
 
         sim1.stepN(400);
         sim2.stepN(400);

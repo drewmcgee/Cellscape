@@ -1,4 +1,6 @@
-package org.example;
+package org.example.simulation;
+
+import org.example.domain.SimulationBoard;
 
 import java.util.Random;
 

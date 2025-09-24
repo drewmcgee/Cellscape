@@ -1,5 +1,8 @@
 package org.example;
 
+import org.example.domain.SimulationBoard;
+import org.example.simulation.Simulation;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

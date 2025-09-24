@@ -1,4 +1,4 @@
-package org.example;
+package org.example.domain;
 
 /**
  * Domain object that encapsulates the simulation board state.

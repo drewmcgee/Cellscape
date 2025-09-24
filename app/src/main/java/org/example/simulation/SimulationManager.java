@@ -1,4 +1,12 @@
-package org.example;
+package org.example.simulation;
+
+import org.example.App;
+import org.example.domain.SimulationBoard;
+import org.example.domain.ParticleType;
+import org.example.input.Controller;
+import org.example.rendering.View;
+import org.example.scenarios.Scenarios;
+import org.example.scenarios.PrebuiltScenario;
 
 import javafx.scene.shape.Rectangle;
 import java.util.Random;

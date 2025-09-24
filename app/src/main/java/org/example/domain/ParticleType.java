@@ -1,4 +1,4 @@
-package org.example;
+package org.example.domain;
 
 /**
  * Enum representing different types of particles that can be drawn.

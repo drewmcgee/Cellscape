@@ -1,4 +1,8 @@
-package org.example;
+package org.example.rendering;
+
+import org.example.domain.SimulationBoard;
+import org.example.domain.ParticleType;
+import org.example.domain.Constants;
 
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
@@ -6,9 +10,9 @@ import javafx.scene.shape.Rectangle;
 public class View {
     private final Rectangle[][] cells;
 
-    View(Rectangle[][] cells) {this.cells = cells;}
+    public View(Rectangle[][] cells) {this.cells = cells;}
 
-    void render(int[][] board) {
+    public void render(int[][] board) {
         // Legacy method - update cell colors based on board values.
         for (int i = 0; i < board.length; i++) {
             for (int j = 0; j < board[0].length; j++) {
@@ -21,7 +25,7 @@ public class View {
         }
     }
 
-    void render(SimulationBoard board) {
+    public void render(SimulationBoard board) {
         // Preferred method - update cell colors using domain object
         for (int i = 0; i < board.getRows(); i++) {
             for (int j = 0; j < board.getCols(); j++) {
@@ -35,7 +39,7 @@ public class View {
         }
     }
 
-    void renderCell(int[][] board, int r, int c) {
+    public void renderCell(int[][] board, int r, int c) {
         // Legacy method - update cell colors based on board values.
         if (board[r][c] == 0) {
             cells[r][c].setFill(Constants.DEFAULT_COLOR);
@@ -48,7 +52,7 @@ public class View {
         }
     }
 
-    void renderCell(SimulationBoard board, int r, int c) {
+    public void renderCell(SimulationBoard board, int r, int c) {
         // Preferred method - update cell color using domain object
         if (!board.isValid(r, c)) return;
         

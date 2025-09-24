@@ -1,5 +1,8 @@
 package org.example;
 
+import org.example.domain.SimulationBoard;
+import org.example.ui.SimulationView;
+
 import javafx.application.Application;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;

@@ -1,15 +1,18 @@
-package org.example;
+package org.example.simulation;
+
+import org.example.domain.SimulationBoard;
+import org.example.rendering.View;
 
 import javafx.animation.AnimationTimer;
 
-class SandAnimationTimer extends AnimationTimer {
+public class SandAnimationTimer extends AnimationTimer {
     private long last = 0;
     private final SimulationBoard board;
     private final View view;
     private final Policy policy;
     private final DirtyBuffer dirtyBuffer;
 
-    SandAnimationTimer(SimulationBoard board, View view, Policy policy, DirtyBuffer dirtyBuffer) {
+    public SandAnimationTimer(SimulationBoard board, View view, Policy policy, DirtyBuffer dirtyBuffer) {
         this.board = board;
         this.view = view;
         this.policy = policy;

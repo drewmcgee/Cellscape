@@ -1,4 +1,8 @@
-package org.example;
+package org.example.ui;
+
+import org.example.domain.SimulationBoard;
+import org.example.scenarios.PrebuiltScenario;
+import org.example.simulation.SimulationManager;
 
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;

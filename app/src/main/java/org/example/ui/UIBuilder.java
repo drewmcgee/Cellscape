@@ -1,4 +1,9 @@
-package org.example;
+package org.example.ui;
+
+import org.example.App;
+import org.example.domain.ParticleType;
+import org.example.scenarios.PrebuiltScenario;
+import org.example.rendering.CellFactory;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

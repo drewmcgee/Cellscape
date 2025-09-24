@@ -1,4 +1,9 @@
-package org.example;
+package org.example.ui;
+
+import org.example.domain.ParticleType;
+import org.example.scenarios.PrebuiltScenario;
+import org.example.simulation.SimulationManager;
+import org.example.simulation.SandAnimationTimer;
 
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;

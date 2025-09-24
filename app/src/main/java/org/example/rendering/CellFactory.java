@@ -1,4 +1,6 @@
-package org.example;
+package org.example.rendering;
+
+import org.example.domain.Constants;
 
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;

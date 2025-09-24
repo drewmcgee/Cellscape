@@ -1,4 +1,6 @@
-package org.example;
+package org.example.scenarios;
+
+import org.example.domain.SimulationBoard;
 
 /**
  * PrebuiltScenario enum provides functional access to prebuilt board configurations.

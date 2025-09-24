@@ -1,4 +1,9 @@
-package org.example;
+package org.example.input;
+
+import org.example.domain.SimulationBoard;
+import org.example.domain.ParticleType;
+import org.example.simulation.DirtyWriter;
+import org.example.rendering.View;
 
 import javafx.scene.input.MouseEvent;
 import javafx.scene.shape.Rectangle;
@@ -10,13 +15,13 @@ public class Controller {
     private static final int DEFAULT_BRUSH_RADIUS = 5;
     private ParticleType selectedParticleType = ParticleType.SAND;
 
-    Controller(SimulationBoard board, DirtyWriter out, View view) {this.board = board; this.out = out; this.view = view;}
+    public Controller(SimulationBoard board, DirtyWriter out, View view) {this.board = board; this.out = out; this.view = view;}
     
     public void setSelectedParticleType(ParticleType particleType) {
         this.selectedParticleType = particleType;
     }
 
-    void attachInputEventHandling(Rectangle rectangle, int row_index, int col_index) {
+    public void attachInputEventHandling(Rectangle rectangle, int row_index, int col_index) {
         rectangle.setOnMousePressed(e -> paint((Rectangle) e.getSource(), e, row_index, col_index));
 
         // IMPORTANT: start a full-press-drag gesture

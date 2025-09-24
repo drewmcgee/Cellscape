@@ -1,4 +1,7 @@
-package org.example;
+package org.example.scenarios;
+
+import org.example.domain.SimulationBoard;
+import org.example.domain.ParticleType;
 
 /**
  * Scenarios utility class containing static methods for creating different board patterns.

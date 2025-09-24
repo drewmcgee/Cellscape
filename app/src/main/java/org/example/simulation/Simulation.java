@@ -1,14 +1,17 @@
-package org.example;
+package org.example.simulation;
+
+import org.example.domain.SimulationBoard;
+import org.example.rendering.View;
 
 
 import java.util.Random;
 
-class Simulation  {
+public class Simulation  {
     private final Policy policy;
     private final DirtyBuffer dirtyBuffer;
     private final SimulationBoard board;
 
-    Simulation(SimulationBoard board) {
+    public Simulation(SimulationBoard board) {
         this.board = board;
         this.policy = new Policy(board, new Random(42), 30);
         this.dirtyBuffer = new DirtyBuffer();

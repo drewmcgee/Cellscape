@@ -1,5 +1,6 @@
 package org.example.ui;
 
+import javafx.scene.Node;
 import org.example.App;
 import org.example.domain.ParticleType;
 import org.example.scenarios.PrebuiltScenario;
@@ -72,8 +73,8 @@ public class UIBuilder {
         // Add panels to main container
         mainContainer.getChildren().addAll(leftPanel, rightPanel);
         
-        // Create scene
-        Scene scene = new Scene(mainContainer, 800, 600);
+        // Create scene with more width for recording UI
+        Scene scene = new Scene(mainContainer, 1000, 600);
         
         // Extract components from the control panel for return
         Label statusLabel = (Label) leftPanel.getChildren().get(0);
@@ -85,6 +86,83 @@ public class UIBuilder {
         
         return new UIComponents(scene, scenarioComboBox, particleTypeComboBox, 
                               actionButton, pauseButton, nextButton, statusLabel);
+    }
+    
+    /**
+     * Adds a recording UI component to the main container.
+     * This is called after the main UI is created to avoid breaking existing component finding.
+     */
+    public static void addRecordingUI(Scene scene, VBox recordingUIContainer) {
+        // Find the main container (HBox) in the scene
+        HBox mainContainer = (HBox) scene.getRoot();
+        
+        // Add the recording UI as the rightmost panel
+        mainContainer.getChildren().add(recordingUIContainer);
+    }
+    
+    /**
+     * Enables playback mode visuals - changes title and adds red border around grid.
+     */
+    public static void enablePlaybackMode(Scene scene, String recordingName) {
+        HBox mainContainer = (HBox) scene.getRoot();
+        VBox leftPanel = (VBox) mainContainer.getChildren().get(0);
+        
+        // Update title label
+        Label statusLabel = (Label) leftPanel.getChildren().get(0);
+        statusLabel.setText("🎬 Recording Player");
+        statusLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #d32f2f;");
+        
+        // Add red border around simulation grid
+        GridPane simulationGrid = (GridPane) leftPanel.getChildren().get(1);
+        simulationGrid.setStyle("-fx-border-color: #d32f2f; -fx-border-width: 3; -fx-border-radius: 5; " +
+                              "-fx-background-color: #ffebee; -fx-padding: 5;");
+        
+        // Add recording name label if not already present
+        if (leftPanel.getChildren().size() == 2) {
+            Label recordingLabel = new Label("📼 " + recordingName);
+            recordingLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #d32f2f; -fx-font-weight: bold;");
+            leftPanel.getChildren().add(recordingLabel);
+        } else {
+            // Update existing recording label
+            Label recordingLabel = (Label) leftPanel.getChildren().get(2);
+            recordingLabel.setText("📼 " + recordingName);
+        }
+
+        // gray out simulation runtime buttons on control panel
+        getControlPanel(mainContainer).setVisible(false);
+
+
+
+
+    }
+
+    private static Node getControlPanel(HBox mainContainer) {
+        return mainContainer.getChildren().get(1);
+    }
+
+    /**
+     * Disables playback mode visuals - restores normal preview/simulation appearance.
+     */
+    public static void disablePlaybackMode(Scene scene, String normalTitle) {
+        HBox mainContainer = (HBox) scene.getRoot();
+        VBox leftPanel = (VBox) mainContainer.getChildren().get(0);
+        
+        // Restore title label
+        Label statusLabel = (Label) leftPanel.getChildren().get(0);
+        statusLabel.setText(normalTitle);
+        statusLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        
+        // Remove red border from simulation grid
+        GridPane simulationGrid = (GridPane) leftPanel.getChildren().get(1);
+        simulationGrid.setStyle("");
+        
+        // Remove recording name label if present
+        if (leftPanel.getChildren().size() > 2) {
+            leftPanel.getChildren().remove(2);
+        }
+
+        getControlPanel(mainContainer).setVisible(true);
+
     }
     
     private static VBox createSimulationPanel(Rectangle[][] cells) {

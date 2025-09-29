@@ -5,6 +5,8 @@ import org.example.domain.SimulationBoard;
 import org.example.domain.ParticleType;
 import org.example.input.Controller;
 import org.example.rendering.View;
+import org.example.recording.RecordingManager;
+import org.example.recording.SimulationStepListener;
 import org.example.scenarios.Scenarios;
 import org.example.scenarios.PrebuiltScenario;
 
@@ -103,6 +105,22 @@ public class SimulationManager {
             components.view.renderCell(components.board, r, c);
         });
         components.policy.step(components.dirty);
+    }
+    
+    /**
+     * Performs a single simulation step with recording notification.
+     * 
+     * @param components The simulation components
+     * @param recordingManager The recording manager to notify (optional)
+     */
+    public static void performStep(SimulationComponents components, RecordingManager recordingManager) {
+        // Perform the standard step
+        performStep(components);
+        
+        // Notify recording system if present
+        if (recordingManager != null) {
+            recordingManager.notifySimulationStep(components.board, SimulationStepListener.StepType.MANUAL_STEP);
+        }
     }
     
     /**

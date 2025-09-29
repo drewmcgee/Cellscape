@@ -1,13 +1,12 @@
 package org.example.ui;
 
 import org.example.domain.ParticleType;
+import org.example.recording.RecordingUI;
 import org.example.scenarios.PrebuiltScenario;
 import org.example.simulation.SimulationManager;
 import org.example.simulation.SandAnimationTimer;
 
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
+import javafx.stage.Stage;
 
 /**
  * SimulationEventHandler is responsible for handling all UI events and coordinating
@@ -19,6 +18,7 @@ public class SimulationEventHandler {
     
     private final SimulationManager.SimulationComponents simulation;
     private final UIBuilder.UIComponents ui;
+    private final RecordingUI recordingUI;
     
     // Animation and state
     private SandAnimationTimer animationTimer;
@@ -27,11 +27,21 @@ public class SimulationEventHandler {
     private PrebuiltScenario selectedScenario = PrebuiltScenario.PYRAMID;
     
     public SimulationEventHandler(SimulationManager.SimulationComponents simulation, 
-                                UIBuilder.UIComponents ui) {
+                                UIBuilder.UIComponents ui, Stage stage) {
         this.simulation = simulation;
         this.ui = ui;
+        this.recordingUI = new RecordingUI(simulation, stage, this);
+        
+        // Set up callback for stopping simulation when loading recordings
+        this.recordingUI.setStopSimulationCallback(() -> {
+            if (isRunning) {
+                pauseSimulation();
+            }
+        });
+
+        this.recordingUI.setResetToPreviewCallback(this::resetToPreview);
     }
-    
+
     /**
      * Sets up all event handlers for the UI components.
      * This method wires up all the button clicks and combo box changes.
@@ -47,6 +57,11 @@ public class SimulationEventHandler {
     private void setupScenarioSelection() {
         ui.scenarioComboBox.setOnAction(e -> {
             selectedScenario = ui.scenarioComboBox.getValue();
+            recordingUI.setCurrentScenario(selectedScenario); // Keep recording UI in sync
+            
+            // Exit playback mode when changing scenarios
+            recordingUI.exitPlaybackMode();
+            
             if (!isRunning) {
                 SimulationManager.updatePreview(simulation, selectedScenario);
             }
@@ -83,10 +98,14 @@ public class SimulationEventHandler {
     
     private void setupNextFrameButton() {
         ui.nextButton.setOnAction(e -> {
+            // Exit playback mode if active
+            recordingUI.exitPlaybackMode();
+            
             if (isRunning) {
                 pauseSimulation();
             }
-            SimulationManager.performStep(simulation);
+            // Use recording-aware step method
+            SimulationManager.performStep(simulation, recordingUI.getRecordingManager());
         });
     }
     
@@ -94,6 +113,9 @@ public class SimulationEventHandler {
      * Starts the simulation animation.
      */
     private void startSimulation() {
+        // Exit playback mode if active
+        recordingUI.exitPlaybackMode();
+        
         isRunning = true;
         isStarted = true;
         
@@ -104,8 +126,9 @@ public class SimulationEventHandler {
         ui.pauseButton.setText("Pause");
         ui.pauseButton.setVisible(true);
         
-        // Start animation
+        // Start animation with recording support
         animationTimer = SimulationManager.createAnimationTimer(simulation);
+        animationTimer.setRecordingManager(recordingUI.getRecordingManager());
         animationTimer.start();
     }
     
@@ -123,7 +146,7 @@ public class SimulationEventHandler {
     /**
      * Resets the simulation back to preview mode.
      */
-    private void resetToPreview() {
+    public void resetToPreview() {
         isRunning = false;
         isStarted = false;
         
@@ -148,6 +171,13 @@ public class SimulationEventHandler {
      */
     public void initializePreview() {
         SimulationManager.updatePreview(simulation, selectedScenario);
+    }
+    
+    /**
+     * Gets the recording UI component to be added to the main layout.
+     */
+    public RecordingUI getRecordingUI() {
+        return recordingUI;
     }
     
     // Getters for current state (if needed)

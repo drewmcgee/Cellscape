@@ -35,11 +35,14 @@ public class SimulationView {
         // Create components using dedicated classes
         this.ui = UIBuilder.createUI(cells, PrebuiltScenario.PYRAMID);
         this.simulation = SimulationManager.createSimulationComponents(board, cells);
-        this.eventHandler = new SimulationEventHandler(simulation, ui);
+        this.eventHandler = new SimulationEventHandler(simulation, ui, stage);
         
         // Setup and initialize
         eventHandler.setupEventHandlers();
         eventHandler.initializePreview();
+        
+        // Add recording UI to the scene
+        UIBuilder.addRecordingUI(ui.scene, eventHandler.getRecordingUI().getContainer());
     }
     
     /**
